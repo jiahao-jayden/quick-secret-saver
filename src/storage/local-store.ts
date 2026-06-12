@@ -1,4 +1,5 @@
 // src/storage/local-store.ts
+import { randomUUID } from "node:crypto";
 import { LocalStorage } from "@raycast/api";
 import {
   SECRETS_KEY,
@@ -11,8 +12,16 @@ import {
 /** Injectable clock so tests are deterministic. Defaults to Date.now. */
 type Clock = () => number;
 
+/** Injectable id generator so tests are deterministic. Defaults to randomUUID. */
+type IdGen = () => string;
+
 export class LocalSecretStore implements SecretStore {
-  constructor(private readonly now: Clock = () => Date.now()) {}
+  // randomUUID comes from node:crypto, not the global `crypto` — Raycast's Node
+  // runtime does not expose a global crypto, so `crypto.randomUUID()` throws.
+  constructor(
+    private readonly now: Clock = () => Date.now(),
+    private readonly genId: IdGen = randomUUID,
+  ) {}
 
   /** Read + parse the full array. Throws a clear error on corrupt JSON. */
   private async readAll(): Promise<Secret[]> {
@@ -48,7 +57,7 @@ export class LocalSecretStore implements SecretStore {
     const all = await this.readAll();
     const ts = this.now();
     const secret: Secret = {
-      id: crypto.randomUUID(),
+      id: this.genId(),
       title: input.title,
       content: input.content,
       createdAt: ts,

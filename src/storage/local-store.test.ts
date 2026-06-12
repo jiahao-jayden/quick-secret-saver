@@ -1,16 +1,10 @@
 // src/storage/local-store.test.ts
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 
 // @raycast/api is aliased to src/test/raycast-api-mock.ts (see vitest.config.ts),
 // which backs LocalStorage with an in-memory Map. We import that map to reset
 // state between tests.
 import { backing } from "../test/raycast-api-mock";
-
-// Deterministic id generation for assertions.
-let idCounter = 0;
-vi.stubGlobal("crypto", {
-  randomUUID: () => `id-${++idCounter}`,
-});
 
 import { LocalSecretStore } from "./local-store";
 import { SECRETS_KEY } from "./types";
@@ -19,12 +13,17 @@ import { LocalStorage } from "@raycast/api";
 describe("LocalSecretStore", () => {
   let store: LocalSecretStore;
   let now: number;
+  let idCounter: number;
 
   beforeEach(() => {
     backing.clear();
     idCounter = 0;
     now = 1_000;
-    store = new LocalSecretStore(() => now);
+    // Inject deterministic clock + id generator (see LocalSecretStore ctor).
+    store = new LocalSecretStore(
+      () => now,
+      () => `id-${++idCounter}`,
+    );
   });
 
   it("save() creates a record with id and timestamps", async () => {
