@@ -86,4 +86,20 @@ describe("LocalSecretStore", () => {
   it("list() returns empty array when nothing stored", async () => {
     expect(await store.list()).toEqual([]);
   });
+
+  it("replaceAll() overwrites the stored set", async () => {
+    await store.save({ title: "A", content: "a" });
+    await store.replaceAll([
+      { id: "x", title: "X", content: "xc", createdAt: 10, updatedAt: 10 },
+      { id: "y", title: "Y", content: "yc", createdAt: 20, updatedAt: 20 },
+    ]);
+    const all = await store.list();
+    expect(all.map((s) => s.id)).toEqual(["y", "x"]); // sorted by updatedAt desc
+  });
+
+  it("replaceAll() with an empty array clears storage", async () => {
+    await store.save({ title: "A", content: "a" });
+    await store.replaceAll([]);
+    expect(await store.list()).toEqual([]);
+  });
 });

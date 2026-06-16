@@ -39,4 +39,6 @@ export interface SecretStore {
   update(id: string, patch: UpdatePatch): Promise<Secret>;
   /** Delete a record by id. No-op if id not found. */
   remove(id: string): Promise<void>;
+  /** Replace the entire stored set with the given records (used by sync). */
+  replaceAll(secrets: Secret[]): Promise<void>;
 }

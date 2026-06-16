@@ -92,4 +92,8 @@ export class LocalSecretStore implements SecretStore {
       await this.writeAll(next);
     }
   }
+
+  async replaceAll(secrets: Secret[]): Promise<void> {
+    await this.writeAll(secrets);
+  }
 }
