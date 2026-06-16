@@ -28,6 +28,29 @@
       "subtitle": "Quick Secret Saver",
       "description": "Search, copy, view, edit, and delete saved secrets.",
       "mode": "view"
+    },
+    {
+      "name": "sync",
+      "title": "Sync Secrets",
+      "subtitle": "Quick Secret Saver",
+      "description": "Sync secrets with a private GitHub gist (encrypted).",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "githubToken",
+      "title": "GitHub Token",
+      "description": "Personal access token with the 'gist' scope.",
+      "type": "password",
+      "required": true
+    },
+    {
+      "name": "gistId",
+      "title": "Gist ID",
+      "description": "ID of a private gist to sync into. Create an empty secret gist first, then paste its id here.",
+      "type": "textfield",
+      "required": true
     }
   ],
   "dependencies": {
